@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Booking - 0702 84 84 25</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #0c0c0c; color: white; font-family: 'Arial', sans-serif; }
+
+        /* Welcome Screen */
+        #welcome-screen {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1500');
+            background-size: cover;
+        }
+        .btn-enter {
+            background-color: #ff9800; color: black; padding: 18px 50px;
+            font-size: 1.2rem; font-weight: bold; border: none; border-radius: 5px;
+            cursor: pointer; text-transform: uppercase; margin-top: 20px;
+        }
+
+        /* Main Site */
+        #main-site { display: none; padding: 40px 20px; }
+        .header-title { text-align: center; color: #ff9800; margin-bottom: 40px; font-size: 2rem; }
+        .container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+
+        /* Cards */
+        .card { background-color: #1a1a1a; width: 320px; border-radius: 12px; overflow: hidden; border-bottom: 5px solid #ff9800; }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        .card-body { padding: 20px; }
+        .sport-label { color: #ff9800; font-weight: bold; text-transform: uppercase; margin-bottom: 8px; }
+        .price { font-size: 1.8rem; font-weight: bold; margin-bottom: 8px; }
+        .address { color: #999; font-size: 0.85rem; margin-bottom: 20px; }
+        .btn-main-book { background-color: #ff9800; color: black; width: 100%; padding: 12px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; }
+
+        /* QR Modal */
+        #payment-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content {
+            background: #1a1a1a; padding: 30px; border-radius: 15px; text-align: center;
+            max-width: 450px; border: 2px solid #ff9800; overflow-y: auto; max-height: 95vh;
+        }
+        .qr-img { width: 180px; height: 180px; margin: 15px 0; border: 5px solid white; border-radius: 10px; }
+
+        /* Selection Styles */
+        .selection-box { margin: 15px 0; text-align: left; }
+        label { display: block; margin-bottom: 5px; color: #ff9800; font-size: 0.9rem; }
+        input[type="date"], input[type="time"] {
+            width: 100%; padding: 12px; border-radius: 5px; border: 1px solid #444;
+            background: #333; color: white; font-size: 1rem; margin-bottom: 10px;
+        }
+
+        /* Modal Buttons */
+        .modal-footer { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-confirm-book { background: #4CAF50; color: white; flex: 2; padding: 12px; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; font-size: 1rem; }
+        .btn-close { background: #555; color: white; flex: 1; padding: 12px; border: none; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <h1 style="font-size: 3rem; color: #ff9800;">КОШ КЕЛДИҢИЗ!</h1>
+        <button class="btn-enter" onclick="enterSite()">КИРҮҮ</button>
+    </div>
+
+    <div id="main-site">
+        <h1 class="header-title">СПОРТ АЯНТЧАЛАРЫ</h1>
+        <div class="container" id="cards-container"></div>
+    </div>
+
+    <div id="payment-modal">
+        <div class="modal-content">
+            <h2 id="modal-sport-name" style="color: #ff9800;"></h2>
+
+            <div class="selection-box">
+                <label>Күндү тандаңыз:</label>
+                <input type="date" id="book-date">
+
+                <label>Убакытты тандаңыз:</label>
+                <input type="time" id="book-time">
+            </div>
+
+            <p id="modal-price-text" style="font-size: 1.1rem; margin-bottom: 10px;"></p>
+
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=tel:0702848425" class="qr-img" alt="QR Payment">
+
+            <p style="font-weight: bold; color: #4CAF50; font-size: 1.2rem;">0702 84 84 25</p>
+            <p style="font-size: 0.8rem; color: #888; margin-top: 5px;">Төлөмдөн кийин "Брондоо" баскычын басыңыз</p>
+
+            <div class="modal-footer">
+                <button class="btn-confirm-book" onclick="confirmBooking()">БРОНДОО</button>
+                <button class="btn-close" onclick="closeModal()">ЖАБУУ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sports = [
+            { id: 1, name: "Футбол", price: 1500, addr: "Бишкек, Чүй пр. 124", img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=800" },
+            { id: 2, name: "Баскетбол", price: 1200, addr: "Бишкек, Ахунбаев көч. 56", img: "https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=800" },
+            { id: 3, name: "Хоккей", price: 3500, addr: "Бишкек, Виноградная 1/1", img: "https://images.unsplash.com/photo-1512719994953-eabf50895df7?q=80&w=800" },
+            { id: 4, name: "Волейбол", price: 1000, addr: "Бишкек, Манас пр. 40", img: "https://images.unsplash.com/photo-1592656094267-764a45160876?q=80&w=800" }
+        ];
+
+        function enterSite() {
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('main-site').style.display = 'block';
+            renderCards();
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = sports.map(sport => `
+                <div class="card">
+                    <img src="${sport.img}" alt="${sport.name}">
+                    <div class="card-body">
+                        <div class="sport-label">⚽ ${sport.name}</div>
+                        <div class="price">${sport.price} сом / саат</div>
+                        <div class="address">📍 ${sport.addr}</div>
+                        <button class="btn-main-book" onclick="openModal('${sport.name}', ${sport.price})">БРОНДОО</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openModal(name, price) {
+            document.getElementById('modal-sport-name').innerText = name;
+            document.getElementById('modal-price-text').innerText = `Баасы: ${price} сом / саат`;
+            document.getElementById('book-date').valueAsDate = new Date();
+            document.getElementById('payment-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('payment-modal').style.display = 'none';
+        }
+
+        function confirmBooking() {
+            const date = document.getElementById('book-date').value;
+            const time = document.getElementById('book-time').value;
+            const sport = document.getElementById('modal-sport-name').innerText;
+
+            if(!date || !time) {
+                alert("Сураныч, күнүн жана убактысын тандаңыз!");
+                return;
+            }
+
+            alert(`Сиздин билдирмеңиз кабыл алынды!\nСпорт: ${sport}\nКүнү: ${date}\nУбакыт: ${time}\n\nТөлөмдү текшергенден кийин оператор сизге чалат.`);
+            closeModal();
+        }
+    </script>
+</body>
+</html>
